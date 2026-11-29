@@ -1,0 +1,23 @@
+--- a/smali/l6.1/a.smali
++++ b/smali/l6.1/a.smali
+@@ -32,6 +32,8 @@
+     move-result-object v0
+ 
+     .line 10
++    # New cache key prevents reuse of the old shrunken circular bitmap.
++    const-string v0, "l6.a.e8-matched-density-v1"
+     iput-object v0, p0, Ll6/a;->a:Ljava/lang/String;
+ 
+     .line 11
+@@ -126,6 +128,11 @@
+     .line 34
+     move-result-object p2
+ 
++    # Match source density before constructing Canvas so drawBitmap stays pixel-for-pixel.
++    invoke-virtual {p1}, Landroid/graphics/Bitmap;->getDensity()I
++    move-result v2
++    invoke-virtual {p2, v2}, Landroid/graphics/Bitmap;->setDensity(I)V
++
+     .line 35
+     new-instance v2, Landroid/graphics/Canvas;
+ 

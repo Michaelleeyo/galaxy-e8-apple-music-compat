@@ -1,0 +1,75 @@
+--- a/smali_classes2/com/apple/android/music/playback/player/ExoMediaPlayer.smali
++++ b/smali_classes2/com/apple/android/music/playback/player/ExoMediaPlayer.smali
+@@ -11112,6 +11112,36 @@
+ .method public onPlayerError(Lcom/google/android/exoplayer2/ExoPlaybackException;)V
+     .locals 11
+ 
++    iget-boolean v0, p0, Lcom/apple/android/music/playback/player/ExoMediaPlayer;->playWhenReady:Z
++    invoke-static {p0, p1, v0}, Llocal/e8/ui/FairplayRecovery;->onError(Ljava/lang/Object;Ljava/lang/Throwable;Z)I
++    move-result v0
++    const/4 v1, 0x1
++    if-ne v0, v1, :e8_fairplay_fallback
++    :e8_rebuild_start
++    iget-object v0, p0, Lcom/apple/android/music/playback/player/ExoMediaPlayer;->player:Lcom/google/android/exoplayer2/ExoPlayer;
++    invoke-interface {v0}, Lcom/google/android/exoplayer2/Player;->getCurrentPosition()J
++    move-result-wide v0
++    iput-wide v0, p0, Lcom/apple/android/music/playback/player/ExoMediaPlayer;->pendingSeekPosition:J
++    invoke-static {p0}, Llocal/e8/ui/LeaseRecovery;->armFocus(Ljava/lang/Object;)V
++    invoke-direct {p0}, Lcom/apple/android/music/playback/player/ExoMediaPlayer;->preparePlayer()V
++    :e8_rebuild_end
++    return-void
++    .catch Ljava/lang/RuntimeException; {:e8_rebuild_start .. :e8_rebuild_end} :e8_rebuild_failed
++    :e8_rebuild_failed
++    move-exception v0
++    invoke-static {p0}, Llocal/e8/ui/LeaseRecovery;->cancel(Ljava/lang/Object;)V
++    :e8_fairplay_fallback
++    iget-boolean v0, p0, Lcom/apple/android/music/playback/player/ExoMediaPlayer;->playWhenReady:Z
++    invoke-static {p0, p1, v0}, Llocal/e8/ui/LeaseRecovery;->shouldRetry(Ljava/lang/Object;Ljava/lang/Throwable;Z)Z
++    move-result v0
++    if-eqz v0, :e8_normal_error
++    invoke-virtual {p0}, Lcom/apple/android/music/playback/player/ExoMediaPlayer;->retry()Z
++    move-result v0
++    if-eqz v0, :e8_retry_rejected
++    return-void
++    :e8_retry_rejected
++    invoke-static {p0}, Llocal/e8/ui/LeaseRecovery;->cancel(Ljava/lang/Object;)V
++    :e8_normal_error
+     .line 1
+     iget v0, p1, Lcom/google/android/exoplayer2/ExoPlaybackException;->type:I
+ 
+@@ -14129,6 +14159,13 @@
+ .method public retry()Z
+     .locals 2
+ 
++    invoke-static {p0}, Llocal/e8/ui/FairplayRecovery;->allowOrdinaryRetry(Ljava/lang/Object;)Z
++    move-result v0
++    if-nez v0, :e8_retry_allowed
++    const/4 v0, 0x0
++    return v0
++    :e8_retry_allowed
++
+     .line 1
+     iget-object v0, p0, Lcom/apple/android/music/playback/player/ExoMediaPlayer;->playbackQueueManager:Lcom/apple/android/music/playback/queue/PlaybackQueueManager;
+ 
+--- a/smali_classes2/com/apple/android/music/playback/controller/LocalMediaPlayerController.smali
++++ b/smali_classes2/com/apple/android/music/playback/controller/LocalMediaPlayerController.smali
+@@ -5937,6 +5937,19 @@
+ .method public onPlaybackStateChanged(Lcom/apple/android/music/playback/player/MediaPlayer;II)V
+     .locals 3
+ 
++    invoke-static {p1, p3}, Llocal/e8/ui/LeaseRecovery;->takeFocusRestore(Ljava/lang/Object;I)Z
++    move-result v0
++    if-eqz v0, :e8_focus_done
++    invoke-direct {p0}, Lcom/apple/android/music/playback/controller/LocalMediaPlayerController;->requestAudioFocus()Z
++    move-result v0
++    if-nez v0, :e8_focus_granted
++    invoke-direct {p0}, Lcom/apple/android/music/playback/controller/LocalMediaPlayerController;->pauseInternal()V
++    goto :e8_focus_done
++    :e8_focus_granted
++    iget-object v0, p0, Lcom/apple/android/music/playback/controller/LocalMediaPlayerController;->noisyAudioReceiver:Lcom/apple/android/music/playback/controller/NoisyAudioReceiver;
++    invoke-virtual {v0}, Lcom/apple/android/music/playback/controller/NoisyAudioReceiver;->register()V
++    invoke-direct {p0}, Lcom/apple/android/music/playback/controller/LocalMediaPlayerController;->acquireLocks()V
++    :e8_focus_done
+     .line 1
+     invoke-static {p2}, Lcom/apple/android/music/playback/controller/LocalMediaPlayerController;->formatPlaybackState(I)Ljava/lang/String;
+ 

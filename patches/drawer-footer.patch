@@ -1,0 +1,15 @@
+--- a/smali_classes2/com/apple/android/music/common/MainActivity.smali
++++ b/smali_classes2/com/apple/android/music/common/MainActivity.smali
+@@ -6067,6 +6067,12 @@
+ 
+     .line 1
+     invoke-super {p0}, Lcom/apple/android/music/common/activity/TopNavigationActivity;->onResume()V
++
++    const v0, 0x7f0a0326
++    invoke-virtual {p0, v0}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
++    move-result-object v0
++    invoke-static {v0}, Llocal/e8/ui/DrawerFooterInsets;->install(Landroid/view/View;)V
++
+ 
+     .line 2
+     .line 3

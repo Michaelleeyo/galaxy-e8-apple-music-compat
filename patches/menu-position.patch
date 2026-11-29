@@ -1,0 +1,80 @@
+--- a/smali/S1/K$d.smali
++++ b/smali/S1/K$d.smali
+@@ -77,7 +77,7 @@
+ 
+ # virtual methods
+ .method public final invoke()Ljava/lang/Object;
+-    .locals 8
++    .locals 15
+ 
+     .line 1
+     iget-object v0, p0, LS1/K$d;->b:LS1/K;
+@@ -112,6 +112,47 @@
+ 
+     .line 16
+     .line 17
++    # E8: convert screen-space anchors to the offset host window's coordinates.
++    const/4 v8, 0x0
++    const/4 v9, 0x0
++    iget-boolean v10, v0, LS1/K;->H:Z
++    if-nez v10, :e8_position_ready
++    iget-object v10, v0, LS1/K;->y:Landroid/view/View;
++    const/4 v11, 0x2
++    new-array v11, v11, [I
++    invoke-virtual {v10, v11}, Landroid/view/View;->getLocationOnScreen([I)V
++    const/4 v12, 0x0
++    aget v8, v11, v12
++    if-eqz v8, :e8_position_ready
++    # Preserve the existing vertical/status-bar coordinate handling.
++
++    # Bound the provider to the actual host view, not the larger car task area.
++    invoke-virtual {v10}, Landroid/view/View;->getWidth()I
++    move-result v11
++    const/16 v12, 0x20
++    shr-long v13, v3, v12
++    long-to-int v13, v13
++    invoke-static {v11, v13}, Ljava/lang/Math;->min(II)I
++    move-result v11
++    int-to-long v13, v11
++    shl-long/2addr v13, v12
++    long-to-int v11, v3
++    int-to-long v3, v11
++    or-long/2addr v3, v13
++
++    iget v11, v2, LO1/k;->a:I
++    sub-int/2addr v11, v8
++    iget v12, v2, LO1/k;->b:I
++    sub-int/2addr v12, v9
++    iget v13, v2, LO1/k;->c:I
++    sub-int/2addr v13, v8
++    iget v14, v2, LO1/k;->d:I
++    sub-int/2addr v14, v9
++    new-instance v10, LO1/k;
++    invoke-direct/range {v10 .. v14}, LO1/k;-><init>(IIII)V
++    move-object v2, v10
++    :e8_position_ready
++
+     invoke-interface/range {v1 .. v7}, LS1/P;->a(LO1/k;JLO1/n;J)J
+ 
+     .line 18
+@@ -119,6 +160,20 @@
+     .line 20
+     move-result-wide v0
+ 
++    # Restore screen coordinates for PopupLayout's existing final conversion.
++    const/16 v10, 0x20
++    shr-long v11, v0, v10
++    long-to-int v11, v11
++    add-int/2addr v11, v8
++    long-to-int v12, v0
++    add-int/2addr v12, v9
++    int-to-long v0, v11
++    shl-long/2addr v0, v10
++    int-to-long v11, v12
++    const-wide v13, 0xffffffffL
++    and-long/2addr v11, v13
++    or-long/2addr v0, v11
++
+     .line 21
+     iget-object p0, p0, LS1/K$d;->a:Lkotlin/jvm/internal/E;
+ 

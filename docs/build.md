@@ -92,3 +92,19 @@ python tools/build_ui39.py `
 ```
 
 默认要求38基线SHA256为 `73d1028ded0ed2749f5ff08be67f1c4405534c3051579c365283e7d753ea6d99`。输出使用构建者在本地提供的签名；内层模块和外层APK必须使用同一证书。仓库不保存keystore、密码或私钥。若需覆盖安装已有版本，可用 `--expected-output-cert <SHA256>` 强制检查证书。工作目录和输出文件必须尚不存在。实际改动与验证边界见 [39说明](ui39-player-enlarge.md)。
+
+## 实车播放恢复、菜单定位和头像修正
+
+增量补丁针对内层宿主 APK，已核对输入 SHA256 为
+`1e1cfbce502ae8aff4750395421d86fe485fce259bb0844723a887d7c7646e80`。
+在 apktool 解码后的内层目录分别应用 `patches/playback-recovery.patch`、
+`menu-position.patch`、`drawer-footer.patch` 和 `avatar-density.patch`
+（后面三个也位于 patches 目录）。先用 `git apply --check` 检查。
+把 `src/local/e8/ui/` 下三个 Java 类用 Android SDK 编译为 DEX，
+将其反汇编结果并入内层 `smali_classes2`，再组装。测试目录里的替身类仅供桌面 JVM 使用。
+替换内层宿主的 classes.dex 和 classes2.dex 后，沿用原有外层打包签名流程。
+
+播放请求仍有效时，播放器可对特定 Lease 准备失败限次重试，并在恢复时重新申请音频焦点。
+实车一次 -84 故障自动恢复出声。另一条 -20/-42650 恢复路径保留播放位置并重新准备媒体源，
+每个播放器每分钟最多两次。该路径已通过合成异常测试，仍待同类实车故障验证。
+菜单补丁修正横向窗口偏移，头像补丁处理侧栏底部边距和圆形位图密度。最终视觉效果仍待确认。
