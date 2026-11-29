@@ -1,11 +1,17 @@
 --- a/smali_classes2/com/apple/android/music/playback/player/ExoMediaPlayer.smali
 +++ b/smali_classes2/com/apple/android/music/playback/player/ExoMediaPlayer.smali
-@@ -11112,6 +11112,36 @@
+@@ -11112,6 +11112,42 @@
  .method public onPlayerError(Lcom/google/android/exoplayer2/ExoPlaybackException;)V
      .locals 11
  
 +    iget-boolean v0, p0, Lcom/apple/android/music/playback/player/ExoMediaPlayer;->playWhenReady:Z
-+    invoke-static {p0, p1, v0}, Llocal/e8/ui/FairplayRecovery;->onError(Ljava/lang/Object;Ljava/lang/Throwable;Z)I
++    move-object v1, p0
++    move-object v2, p1
++    move v3, v0
++    iget-wide v4, p0, Lcom/apple/android/music/playback/player/ExoMediaPlayer;->playbackQueueId:J
++    invoke-virtual {p0}, Lcom/apple/android/music/playback/player/ExoMediaPlayer;->getCurrentPosition()J
++    move-result-wide v6
++    invoke-static/range {v1 .. v7}, Llocal/e8/ui/FairplayRecovery;->onErrorAt(Ljava/lang/Object;Ljava/lang/Throwable;ZJJ)I
 +    move-result v0
 +    const/4 v1, 0x1
 +    if-ne v0, v1, :e8_fairplay_fallback
@@ -37,7 +43,7 @@
      .line 1
      iget v0, p1, Lcom/google/android/exoplayer2/ExoPlaybackException;->type:I
  
-@@ -14129,6 +14159,13 @@
+@@ -14129,6 +14165,13 @@
  .method public retry()Z
      .locals 2
  
